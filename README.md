@@ -25,7 +25,11 @@ python3 -B -m unittest -v test_zabbix_wxpusher
 
 由管理员核对 Zabbix **Server** 的 `AlertScriptsPath`，确认该目录及其上级由可信管理员维护，服务账号没有写权限。确认 `/usr/bin/python3` 可用。仅将 `zabbix_wxpusher.py` 放入该目录，属主和组设为 `root:zabbix`，权限设为 `0750`。无需安装测试文件或配置凭据。
 
-在 **Alerts → Media types → Create media type** 中取名 `WxPusher Lab`，类型选择 **Script**，Script name 填 `zabbix_wxpusher.py`。Script parameters 按以下顺序各填一行，不附加引号。
+**可以先导入预览配置。** 在隔离的 7.0 测试实例中，先确认没有名为 `WxPusher Lab` 的媒介类型。审阅并单独下载 [wxpusher-preview-7.0.json](./wxpusher-preview-7.0.json) 的原始文件。该配置单独提供，不在 v0.1.0 源码压缩包内。进入 **Alerts → Media types → Import**，只选 **Create new** 并取消 **Update existing**。若发现重名请取消，保留原配置。
+
+导入后先检查新媒介是否处于**禁用**状态，脚本文件名和下面的三行参数是否正确，第一项应为 `--preview`。核对两个消息模板及一次尝试的限制，再手动启用并进行预览测试。配置不包含脚本本身、凭据、用户或动作。导入前仍需按上一段安装脚本。我们只做了本地 JSON 结构和命令行预览测试，尚未在实际 Zabbix 中导入。参见[官方导入与字段说明](https://www.zabbix.com/documentation/7.0/en/manual/xml_export_import/media)。
+
+**手工配置和导入二选一。** 已导入的读者只需按下表核对。手工配置时，在 **Alerts → Media types → Create media type** 中取名 `WxPusher Lab`，类型选择 **Script**，Script name 填 `zabbix_wxpusher.py`。Script parameters 按以下顺序各填一行，不附加引号。
 
 | 顺序 | 值 | 用途 |
 | --- | --- | --- |

@@ -1,0 +1,43 @@
+{
+  "zabbix_export": {
+    "version": "7.0",
+    "media_types": [
+      {
+        "name": "WxPusher Lab",
+        "type": "SCRIPT",
+        "script_name": "zabbix_wxpusher.py",
+        "parameters": [
+          {
+            "sortorder": "0",
+            "value": "--preview"
+          },
+          {
+            "sortorder": "1",
+            "value": "{ALERT.SENDTO}"
+          },
+          {
+            "sortorder": "2",
+            "value": "{ALERT.SUBJECT}"
+          }
+        ],
+        "status": "DISABLED",
+        "attempts": "1",
+        "description": "Offline preview for a single test recipient. Use owner and either PROBLEM or RECOVERY. Do not enter credentials here. Independent WxPusher team example, AI-assisted.",
+        "message_templates": [
+          {
+            "event_source": "TRIGGERS",
+            "operation_mode": "PROBLEM",
+            "subject": "PROBLEM",
+            "message": "PROBLEM"
+          },
+          {
+            "event_source": "TRIGGERS",
+            "operation_mode": "RECOVERY",
+            "subject": "RECOVERY",
+            "message": "RECOVERY"
+          }
+        ]
+      }
+    ]
+  }
+}
