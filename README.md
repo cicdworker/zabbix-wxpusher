@@ -21,6 +21,26 @@ python3 -B -m unittest -v test_zabbix_wxpusher
 
 预览输出应分别为 `Preview: ` 加上表中对应的短句。没有模式参数时脚本退出，只有明确指定 `--send` 才会进入发送流程。
 
+## 两次预览都成功，为什么恢复时还显示问题？
+
+脚本用第三项 `{ALERT.SUBJECT}` 的展开值选择提示。若恢复模板的 **Subject** 误填为 `PROBLEM`，这个值合法，预览会成功，却仍打印问题提示。只修改 **Message** 无法修复这种错配。若动作定义了自定义消息，也要检查它是否覆盖了默认模板。
+
+| 事件 | Subject | Message | 预览应包含 |
+| --- | --- | --- | --- |
+| Problem | `PROBLEM` | `PROBLEM` | 检测到问题 |
+| Problem recovery | `RECOVERY` | `RECOVERY` | 问题已恢复 |
+
+可在源码根目录查看[离线检查器](./check_templates.py)，用[原始教学 JSON](./wxpusher-preview-7.0.json)复现。两个文件都是 v0.1.0 发布后新增的独立材料，旧版源码包中没有。仅使用公开演练文件的副本，不要输入实际系统导出或个人凭据。
+
+```sh
+python3 -B -I check_templates.py --demo
+python3 -B -I check_templates.py --check < wxpusher-preview-7.0.json
+```
+
+第一条只展示三种映射。第二条从标准输入读入至多 64 KiB 的示例，核对预览模式、参数顺序、禁用状态、尝试次数及两对模板。返回 0 表示这些项符合教学预期，非 0 时按提示重新对照。可在练习副本里把恢复模板的 `"subject": "RECOVERY"` 改成 `"subject": "PROBLEM"` 再运行第二条，预期返回 1。修复后重新检查。不要导入改坏的文件。
+
+检查器不执行媒介脚本、不联网，也不验证文件来源、导入兼容性、动作覆盖或收件。正式核对前应分别检查媒介模板和实际触发器的消息设置。
+
 ## 2. 在测试服务器上配置预览
 
 由管理员核对 Zabbix **Server** 的 `AlertScriptsPath`，确认该目录及其上级由可信管理员维护，服务账号没有写权限。确认 `/usr/bin/python3` 可用。仅将 `zabbix_wxpusher.py` 放入该目录，属主和组设为 `root:zabbix`，权限设为 `0750`。无需安装测试文件或配置凭据。
